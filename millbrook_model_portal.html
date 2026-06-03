@@ -1,0 +1,772 @@
+
+<h2 class="sr-only">Millbrook Equity Partners LP — Interactive Financial Model Portal. Adjust assumptions using sliders and scenario toggles to study deal economics, waterfall distributions and fund-level returns.</h2>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans);color:var(--color-text-primary);font-size:14px}
+.portal{padding:1rem 0}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--color-background-secondary);border-bottom:0.5px solid var(--color-border-tertiary);margin-bottom:1.25rem;border-radius:var(--border-radius-lg)}
+.logo{font-size:13px;font-weight:500;color:var(--color-text-secondary);letter-spacing:.02em}
+.logo span{color:var(--color-text-primary);font-weight:500}
+.tabs{display:flex;gap:4px;background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:3px}
+.tab{padding:5px 14px;border-radius:6px;border:none;background:none;cursor:pointer;font-size:12px;color:var(--color-text-secondary);font-weight:400;transition:all .15s}
+.tab.active{background:var(--color-background-primary);color:var(--color-text-primary);font-weight:500;border:0.5px solid var(--color-border-tertiary)}
+.panel{display:none}.panel.active{display:block}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:12px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:14px 16px}
+.card-title{font-size:11px;font-weight:500;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px}
+.metric-card{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 12px}
+.metric-label{font-size:11px;color:var(--color-text-secondary);margin-bottom:4px}
+.metric-value{font-size:22px;font-weight:500}
+.metric-sub{font-size:11px;color:var(--color-text-tertiary);margin-top:2px}
+.positive{color:#1D9E75}.negative{color:#D85A30}.neutral{color:#378ADD}
+.slider-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.slider-row label{font-size:12px;color:var(--color-text-secondary);min-width:160px;flex-shrink:0}
+.slider-row input[type=range]{flex:1}
+.slider-val{font-size:12px;font-weight:500;min-width:60px;text-align:right}
+.sc-toggle{display:flex;gap:6px;margin-bottom:14px}
+.sc-btn{padding:5px 16px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-tertiary);cursor:pointer;font-size:12px;background:var(--color-background-secondary);color:var(--color-text-secondary);transition:all .15s}
+.sc-btn.bull.active{background:#E1F5EE;border-color:#1D9E75;color:#085041}
+.sc-btn.base.active{background:#E6F1FB;border-color:#378ADD;color:#0C447C}
+.sc-btn.bear.active{background:#FAECE7;border-color:#D85A30;color:#712B13}
+.waterfall-bar{display:flex;align-items:center;margin-bottom:6px;gap:8px}
+.wf-label{font-size:11px;color:var(--color-text-secondary);min-width:200px;flex-shrink:0}
+.wf-track{flex:1;background:var(--color-background-secondary);border-radius:3px;height:20px;position:relative;overflow:hidden}
+.wf-fill{height:100%;border-radius:3px;display:flex;align-items:center;padding:0 6px;font-size:11px;font-weight:500;transition:width .4s ease}
+.wf-amount{font-size:11px;font-weight:500;min-width:80px;text-align:right}
+.section-hdr{font-size:11px;font-weight:500;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:.06em;margin:14px 0 8px;padding-bottom:4px;border-bottom:0.5px solid var(--color-border-tertiary)}
+.timeline-row{display:flex;align-items:center;gap:0;margin-bottom:4px;font-size:11px}
+.tl-label{min-width:80px;color:var(--color-text-secondary)}
+.tl-cell{width:52px;height:22px;display:flex;align-items:center;justify-content:center;border-radius:3px;font-size:10px;font-weight:500;margin-right:2px}
+.tl-entry{background:#E1F5EE;color:#085041}
+.tl-hold{background:#E6F1FB;color:#0C447C}
+.tl-exit{background:#FAECE7;color:#712B13}
+.tl-empty{background:transparent;color:var(--color-text-tertiary)}
+.stress-row{display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:0.5px solid var(--color-border-tertiary)}
+.stress-row:last-child{border-bottom:none}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:var(--border-radius-md);font-size:11px;font-weight:500}
+.badge-ok{background:#E1F5EE;color:#085041}
+.badge-warn{background:#FAEEDA;color:#633806}
+.badge-fail{background:#FAECE7;color:#712B13}
+.chart-wrap{position:relative;width:100%;height:220px}
+.chart-wrap-tall{position:relative;width:100%;height:280px}
+.leg{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:8px;font-size:11px;color:var(--color-text-secondary)}
+.leg-dot{width:9px;height:9px;border-radius:2px;display:inline-block;margin-right:4px}
+</style>
+
+<div class="portal">
+
+<div class="topbar">
+  <div class="logo"><span>Millbrook Equity Partners LP</span> &nbsp;·&nbsp; Interactive Model Portal</div>
+  <div style="font-size:11px;color:var(--color-text-tertiary)">Base scenario · USD</div>
+</div>
+
+<div style="padding:0 2px">
+
+<div class="tabs" style="margin-bottom:14px" id="maintabs">
+  <button class="tab active" onclick="switchTab('deal')"><i class="ti ti-chart-bar" aria-hidden="true"></i> Deal</button>
+  <button class="tab" onclick="switchTab('fund')"><i class="ti ti-building" aria-hidden="true"></i> Fund</button>
+  <button class="tab" onclick="switchTab('waterfall')"><i class="ti ti-stack" aria-hidden="true"></i> Waterfall</button>
+  <button class="tab" onclick="switchTab('timeline')"><i class="ti ti-calendar" aria-hidden="true"></i> Timeline</button>
+  <button class="tab" onclick="switchTab('stress')"><i class="ti ti-alert-triangle" aria-hidden="true"></i> Stress</button>
+  <button class="tab" onclick="switchTab('gp')"><i class="ti ti-user" aria-hidden="true"></i> GP</button>
+</div>
+
+<!-- ═══════════════════════════════════════════ DEAL PANEL ═══ -->
+<div class="panel active" id="panel-deal">
+
+<div class="sc-toggle">
+  <button class="sc-btn bull" id="btn-bull" onclick="setScenario('bull')">Bull ↑</button>
+  <button class="sc-btn base active" id="btn-base" onclick="setScenario('base')">Base</button>
+  <button class="sc-btn bear" id="btn-bear" onclick="setScenario('bear')">Bear ↓</button>
+</div>
+
+<div class="grid4" id="kpi-row"></div>
+
+<div class="grid2">
+  <div class="card">
+    <div class="card-title">Assumptions</div>
+    <div id="sliders"></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Exit economics</div>
+    <div class="leg">
+      <span><span class="leg-dot" style="background:#1D9E75"></span>Exit EV</span>
+      <span><span class="leg-dot" style="background:#D85A30"></span>Debt at exit</span>
+      <span><span class="leg-dot" style="background:#378ADD"></span>Equity value</span>
+    </div>
+    <div class="chart-wrap"><canvas id="exitChart" role="img" aria-label="Exit economics bar chart showing exit EV, debt at exit, and equity value for the selected scenario"></canvas></div>
+  </div>
+</div>
+
+<div class="grid2">
+  <div class="card">
+    <div class="card-title">EBITDA growth path</div>
+    <div class="chart-wrap"><canvas id="ebitdaChart" role="img" aria-label="EBITDA growth trajectory over hold period"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Return profile</div>
+    <div class="leg">
+      <span><span class="leg-dot" style="background:#7F77DD"></span>LP MOIC</span>
+      <span><span class="leg-dot" style="background:#D85A30"></span>GP MOIC</span>
+    </div>
+    <div class="chart-wrap"><canvas id="moicChart" role="img" aria-label="LP and GP MOIC comparison across scenarios"></canvas></div>
+  </div>
+</div>
+
+</div>
+
+<!-- ═══════════════════════════════════════════ FUND PANEL ═══ -->
+<div class="panel" id="panel-fund">
+<div class="grid4" id="fund-kpis"></div>
+<div class="grid2">
+  <div class="card">
+    <div class="card-title">Capital allocation breakdown</div>
+    <div class="chart-wrap-tall"><canvas id="allocChart" role="img" aria-label="Doughnut chart showing capital allocation across mgmt fees, expenses, and deployable equity"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Annual cash flows — fund level</div>
+    <div class="leg">
+      <span><span class="leg-dot" style="background:#D85A30"></span>Capital calls</span>
+      <span><span class="leg-dot" style="background:#1D9E75"></span>Distributions</span>
+    </div>
+    <div class="chart-wrap-tall"><canvas id="cashflowChart" role="img" aria-label="Annual capital calls and distributions over fund life"></canvas></div>
+  </div>
+</div>
+<div class="card">
+  <div class="card-title">Deal deployment & exit schedule</div>
+  <div id="deal-sched"></div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════ WATERFALL PANEL ═══ -->
+<div class="panel" id="panel-waterfall">
+<div style="margin-bottom:12px">
+  <div class="sc-toggle">
+    <button class="sc-btn bull" id="wf-btn-bull" onclick="setScenario('bull');renderWaterfall()">Bull</button>
+    <button class="sc-btn base active" id="wf-btn-base" onclick="setScenario('base');renderWaterfall()">Base</button>
+    <button class="sc-btn bear" id="wf-btn-bear" onclick="setScenario('bear');renderWaterfall()">Bear</button>
+  </div>
+</div>
+<div class="grid4" id="wf-kpis"></div>
+<div class="card" style="margin-bottom:12px">
+  <div class="card-title">Distribution waterfall — per deal</div>
+  <div id="waterfall-bars"></div>
+</div>
+<div class="grid2">
+  <div class="card">
+    <div class="card-title">LP vs GP split</div>
+    <div class="chart-wrap"><canvas id="splitChart" role="img" aria-label="Pie chart of LP vs GP distribution split"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Returns across scenarios</div>
+    <div class="leg">
+      <span><span class="leg-dot" style="background:#7F77DD"></span>LP MOIC</span>
+      <span><span class="leg-dot" style="background:#D85A30"></span>LP IRR</span>
+    </div>
+    <div class="chart-wrap"><canvas id="scenChart" role="img" aria-label="LP MOIC and IRR across bull, base, and bear scenarios"></canvas></div>
+  </div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════ TIMELINE PANEL ═══ -->
+<div class="panel" id="panel-timeline">
+<div class="card" style="margin-bottom:12px">
+  <div class="card-title">Deal & fund timeline (base case — 4yr hold)</div>
+  <div id="timeline-grid"></div>
+</div>
+<div class="card">
+  <div class="card-title">Mgmt fee income schedule (net to GP, $K)</div>
+  <div class="chart-wrap-tall"><canvas id="mgmtChart" role="img" aria-label="Annual management fee income to GP by deal over fund life"></canvas></div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════ STRESS PANEL ═══ -->
+<div class="panel" id="panel-stress">
+<div class="card" style="margin-bottom:12px">
+  <div class="card-title">Stress test — sensitivity analysis</div>
+  <div id="stress-controls" style="margin-bottom:14px">
+    <div class="slider-row">
+      <label>EBITDA growth shock (bps)</label>
+      <input type="range" min="-500" max="0" step="50" value="-200" id="shock-growth">
+      <span class="slider-val" id="shock-growth-val">-200bps</span>
+    </div>
+    <div class="slider-row">
+      <label>Exit multiple compression (×)</label>
+      <input type="range" min="-2" max="0" step="0.25" value="-0.5" id="shock-mult">
+      <span class="slider-val" id="shock-mult-val">-0.50×</span>
+    </div>
+    <div class="slider-row">
+      <label>Senior debt rate increase (bps)</label>
+      <input type="range" min="0" max="300" step="25" value="100" id="shock-rate">
+      <span class="slider-val" id="shock-rate-val">+100bps</span>
+    </div>
+    <div class="slider-row">
+      <label>Hold period extension (yrs)</label>
+      <input type="range" min="0" max="2" step="1" value="1" id="shock-hold">
+      <span class="slider-val" id="shock-hold-val">+1yr</span>
+    </div>
+  </div>
+  <div id="stress-results"></div>
+</div>
+<div class="card">
+  <div class="card-title">Coverage & leverage indicators</div>
+  <div class="chart-wrap"><canvas id="coverageChart" role="img" aria-label="Interest coverage ratio across scenarios"></canvas></div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════ GP PANEL ═══ -->
+<div class="panel" id="panel-gp">
+<div class="grid4" id="gp-kpis"></div>
+<div class="grid2">
+  <div class="card">
+    <div class="card-title">GP cumulative cash flow</div>
+    <div class="chart-wrap-tall"><canvas id="gpCfChart" role="img" aria-label="GP cumulative cash flow over fund life"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="card-title">GP income composition</div>
+    <div class="chart-wrap-tall"><canvas id="gpIncomeChart" role="img" aria-label="Stacked bar of GP income sources: mgmt fees vs co-invest returns vs carry"></canvas></div>
+  </div>
+</div>
+<div class="card">
+  <div class="card-title">GP economics narrative</div>
+  <div id="gp-narrative" style="font-size:13px;line-height:1.7;color:var(--color-text-secondary)"></div>
+</div>
+</div>
+
+</div><!-- /padding -->
+</div><!-- /portal -->
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const MA = {
+  us_allocation: 20000000,
+  n_deals: 6,
+  lp_share: 0.85,
+  gp_share: 0.15,
+  mgmt_rate_commit: 0.02,
+  commit_yrs: 5,
+  fund_life: 10,
+  perm_expenses: 380000,
+  entry_ebitda: 2000000,
+  entry_mult: { bull:5.5, base:5.0, bear:4.5 },
+  ebitda_growth: { bull:0.10, base:0.07, bear:0.03 },
+  hold: { bull:3, base:4, bear:5 },
+  exit_mult: { bull:5.5, base:5.0, bear:4.5 },
+  target_moic: { bull:4.0, base:3.0, bear:2.5 },
+  senior_pct: 0.50,
+  senior_rate: { bull:0.095, base:0.095, bear:0.115 },
+  senior_amort: { bull:7, base:7, bear:10 },
+  seller_pct: 0.20,
+  seller_rate: { bull:0.08, base:0.08, bear:0.13 },
+  seller_tenor: 3,
+  seller_type: { bull:1, base:1, bear:2 },
+  pref_return: 0.08,
+  carry_gp: 0.20,
+  carry_lp: 0.80,
+  portfolio_mgmt_fee: 200000,
+  ta_share: 75000,
+  net_mgmt_fee_gp: 125000,
+  fed_tax: 0.21,
+  state_tax: 0.06,
+  setup_cost: 60000,
+  broken_deal: 150000,
+  annual_admin: 85000,
+};
+
+const DEALS = [
+  {n:1,ey:2027,eq:2,xy:2031,xq:2},
+  {n:2,ey:2027,eq:3,xy:2031,xq:3},
+  {n:3,ey:2028,eq:2,xy:2032,xq:2},
+  {n:4,ey:2028,eq:3,xy:2032,xq:3},
+  {n:5,ey:2029,eq:2,xy:2033,xq:2},
+  {n:6,ey:2029,eq:3,xy:2033,xq:3},
+];
+const YEARS = [2026,2027,2028,2029,2030,2031,2032,2033,2034,2035];
+
+let scenario = 'base';
+let overrides = {};
+
+function sc(key) { return overrides[key] !== undefined ? overrides[key] : MA[key][scenario]; }
+
+function calcDeal(sc_name, ovr={}) {
+  const s = sc_name;
+  const g = k => ovr[k] !== undefined ? ovr[k] : MA[k][s];
+  const entry_ev = MA.entry_ebitda * MA.entry_mult[s];
+  const total_lp_equity = MA.us_allocation - MA.us_allocation * MA.mgmt_rate_commit * MA.commit_yrs - MA.perm_expenses;
+  const lp_per_deal = total_lp_equity / MA.n_deals;
+  const gp_per_deal = lp_per_deal * MA.gp_share / MA.lp_share;
+  const total_equity = lp_per_deal + gp_per_deal;
+  const senior_debt = entry_ev * MA.senior_pct;
+  const seller_note = entry_ev * MA.seller_pct;
+  const total_debt = senior_debt + seller_note;
+  const hold = g('hold');
+  const growth = g('ebitda_growth');
+  const exit_ebitda = MA.entry_ebitda * Math.pow(1 + growth, hold);
+  const exit_ev = exit_ebitda * g('exit_mult');
+  const senior_rate = g('senior_rate');
+  const senior_amort = g('senior_amort');
+  const senior_balance_exit = Math.max(0, senior_debt - (senior_debt / senior_amort) * hold);
+  const seller_type = MA.seller_type[s];
+  const seller_balance_exit = hold >= MA.seller_tenor ? 0 : seller_type === 1 ? seller_note : seller_note * (1 - hold/MA.seller_tenor);
+  const debt_exit = senior_balance_exit + seller_balance_exit;
+  const equity_exit = Math.max(0, exit_ev - debt_exit);
+  const equity_moic = equity_exit / total_equity;
+  const lp_capital = lp_per_deal;
+  const gp_capital = gp_per_deal;
+  const lp_pref = lp_capital * (Math.pow(1+MA.pref_return, hold) - 1);
+  const gp_pref = gp_capital * (Math.pow(1+MA.pref_return, hold) - 1);
+  const total_capital_pref = lp_capital + gp_capital + lp_pref + gp_pref;
+  const residual = Math.max(0, equity_exit - total_capital_pref);
+  const gp_carry = residual * MA.carry_gp;
+  const lp_carry = residual * MA.carry_lp;
+  const lp_total = lp_capital + lp_pref + lp_carry;
+  const gp_total = gp_capital + gp_pref + gp_carry;
+  const lp_moic = lp_total / lp_capital;
+  const gp_moic = gp_total / gp_capital;
+  const lp_irr = lp_moic > 0 ? Math.pow(lp_moic, 1/hold) - 1 : 0;
+  const gp_irr = gp_moic > 0 ? Math.pow(gp_moic, 1/hold) - 1 : 0;
+  const senior_int = senior_debt * senior_rate;
+  const seller_int = seller_note * MA.seller_rate[s];
+  const ebitda_yr1 = MA.entry_ebitda * (1 + growth);
+  const interest_coverage = (ebitda_yr1 - MA.net_mgmt_fee_gp) / (senior_int + seller_int);
+  const leverage = total_debt / MA.entry_ebitda;
+  return {lp_per_deal,gp_per_deal,total_equity,senior_debt,seller_note,total_debt,entry_ev,exit_ebitda,exit_ev,debt_exit,equity_exit,equity_moic,lp_capital,gp_capital,lp_pref,gp_pref,total_capital_pref,residual,gp_carry,lp_carry,lp_total,gp_total,lp_moic,gp_moic,lp_irr,gp_irr,interest_coverage,leverage,senior_int,seller_int,hold,growth};
+}
+
+function fmt$(v){ return '$'+Intl.NumberFormat('en-US').format(Math.round(v)) }
+function fmtM(v){ return '$'+Math.round(v/100000)/10+'M' }
+function fmtX(v){ return Math.round(v*100)/100+'×' }
+function fmtP(v){ return Math.round(v*1000)/10+'%' }
+function fmtK(v){ return '$'+Math.round(v/1000)+'K' }
+
+const charts = {};
+function destroyChart(id){ if(charts[id]){ charts[id].destroy(); delete charts[id]; } }
+
+function renderKPIs(d, containerId) {
+  const el = document.getElementById(containerId);
+  const items = [
+    {label:'LP MOIC', val:fmtX(d.lp_moic), sub:'per deal', cls: d.lp_moic >= 2.5 ? 'positive' : d.lp_moic >= 1.5 ? 'neutral' : 'negative'},
+    {label:'LP IRR (approx)', val:fmtP(d.lp_irr), sub:`${d.hold}yr hold`, cls: d.lp_irr >= 0.25 ? 'positive' : d.lp_irr >= 0.15 ? 'neutral' : 'negative'},
+    {label:'Exit equity value', val:fmtM(d.equity_exit), sub:`Exit EV ${fmtM(d.exit_ev)}`, cls:'neutral'},
+    {label:'Interest coverage', val:fmtX(d.interest_coverage), sub:'yr 1 EBITDA / interest', cls: d.interest_coverage >= 2 ? 'positive' : 'negative'},
+  ];
+  el.innerHTML = items.map(i=>`<div class="metric-card"><div class="metric-label">${i.label}</div><div class="metric-value ${i.cls}">${i.val}</div><div class="metric-sub">${i.sub}</div></div>`).join('');
+}
+
+function renderSliders() {
+  const s = scenario;
+  const d = calcDeal(s);
+  const params = [
+    {id:'sl-growth', label:'EBITDA growth', min:0, max:15, step:0.5, val:Math.round(MA.ebitda_growth[s]*1000)/10, fmt:v=>v+'% p.a.', key:'ebitda_growth', scale:0.01},
+    {id:'sl-hold', label:'Hold period', min:2, max:7, step:1, val:MA.hold[s], fmt:v=>v+' yrs', key:'hold', scale:1},
+    {id:'sl-exit-mult', label:'Exit multiple', min:3, max:8, step:0.25, val:MA.exit_mult[s], fmt:v=>v+'×', key:'exit_mult', scale:1},
+    {id:'sl-senior-rate', label:'Senior debt rate', min:7, max:15, step:0.25, val:Math.round(MA.senior_rate[s]*10000)/100, fmt:v=>v+'%', key:'senior_rate', scale:0.01},
+  ];
+  document.getElementById('sliders').innerHTML = params.map(p=>`
+    <div class="slider-row">
+      <label>${p.label}</label>
+      <input type="range" min="${p.min}" max="${p.max}" step="${p.step}" value="${p.val}" id="${p.id}" data-key="${p.key}" data-scale="${p.scale}">
+      <span class="slider-val" id="${p.id}-val">${p.fmt(p.val)}</span>
+    </div>`).join('');
+  params.forEach(p=>{
+    const el = document.getElementById(p.id);
+    const valEl = document.getElementById(p.id+'-val');
+    el.addEventListener('input',()=>{
+      const v = parseFloat(el.value);
+      valEl.textContent = p.fmt(v);
+      overrides[p.key] = {[scenario]: v*p.scale};
+      MA[p.key][scenario] = v*p.scale;
+      renderAll();
+    });
+  });
+}
+
+function renderExitChart(d) {
+  destroyChart('exitChart');
+  const ctx = document.getElementById('exitChart');
+  charts['exitChart'] = new Chart(ctx, {
+    type:'bar',
+    data:{
+      labels:['Entry EV','Exit EV','Debt at exit','Equity value'],
+      datasets:[{
+        data:[d.entry_ev, d.exit_ev, d.debt_exit, d.equity_exit],
+        backgroundColor:['#888780','#1D9E75','#D85A30','#378ADD'],
+        borderWidth:0,
+        borderRadius:4,
+      }]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>' '+fmtM(ctx.raw)}}},scales:{y:{ticks:{callback:v=>fmtM(v)},grid:{color:'rgba(0,0,0,.04)'}},x:{ticks:{autoSkip:false}}}}
+  });
+}
+
+function renderEbitdaChart(d) {
+  destroyChart('ebitdaChart');
+  const yrs = Array.from({length:d.hold+1},(_,i)=>i);
+  const ebitdas = yrs.map(y=>Math.round(MA.entry_ebitda*Math.pow(1+d.growth,y)));
+  const ctx = document.getElementById('ebitdaChart');
+  charts['ebitdaChart'] = new Chart(ctx, {
+    type:'line',
+    data:{labels:yrs.map(y=>'Yr '+y),datasets:[{label:'EBITDA',data:ebitdas,borderColor:'#1D9E75',backgroundColor:'rgba(29,158,117,.1)',fill:true,tension:.35,pointRadius:4,borderWidth:2}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>' '+fmtM(ctx.raw)}}},scales:{y:{ticks:{callback:v=>fmtM(v)},grid:{color:'rgba(0,0,0,.04)'}}}}
+  });
+}
+
+function renderMoicChart() {
+  destroyChart('moicChart');
+  const scenes = ['bull','base','bear'];
+  const lpMoics = scenes.map(s=>Math.round(calcDeal(s).lp_moic*100)/100);
+  const gpMoics = scenes.map(s=>Math.round(calcDeal(s).gp_moic*100)/100);
+  const ctx = document.getElementById('moicChart');
+  charts['moicChart'] = new Chart(ctx, {
+    type:'bar',
+    data:{labels:['Bull','Base','Bear'],datasets:[
+      {label:'LP MOIC',data:lpMoics,backgroundColor:'#7F77DD',borderRadius:4,borderWidth:0},
+      {label:'GP MOIC',data:gpMoics,backgroundColor:'#D85A30',borderRadius:4,borderWidth:0}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>' '+ctx.dataset.label+': '+ctx.raw+'×'}}},scales:{y:{ticks:{callback:v=>v+'×'},grid:{color:'rgba(0,0,0,.04)'}}}}
+  });
+}
+
+function renderFundKPIs() {
+  const d = calcDeal('base');
+  const total_lp = MA.us_allocation - MA.us_allocation*MA.mgmt_rate_commit*MA.commit_yrs - MA.perm_expenses;
+  const total_gp = d.gp_per_deal * MA.n_deals;
+  const total_mgmt = MA.us_allocation*MA.mgmt_rate_commit*MA.commit_yrs + 352440;
+  const items = [
+    {label:'Total LP deployed', val:fmtM(d.lp_per_deal*6), sub:'6 deals × '+fmtM(d.lp_per_deal), cls:'neutral'},
+    {label:'Total GP co-invest', val:fmtM(d.gp_per_deal*6), sub:'15% alongside LP', cls:'neutral'},
+    {label:'Total mgmt fees', val:fmtM(total_mgmt), sub:'commitment + AUM periods', cls:'negative'},
+    {label:'Fund expenses', val:fmtM(MA.perm_expenses), sub:'admin, audit, blockers', cls:'negative'},
+  ];
+  document.getElementById('fund-kpis').innerHTML = items.map(i=>`<div class="metric-card"><div class="metric-label">${i.label}</div><div class="metric-value ${i.cls}">${i.val}</div><div class="metric-sub">${i.sub}</div></div>`).join('');
+}
+
+function renderAllocChart() {
+  destroyChart('allocChart');
+  const d = calcDeal('base');
+  const mgmt_fees = MA.us_allocation*MA.mgmt_rate_commit*MA.commit_yrs + 352440;
+  const expenses = MA.perm_expenses;
+  const deployable = MA.us_allocation - mgmt_fees - expenses;
+  const ctx = document.getElementById('allocChart');
+  charts['allocChart'] = new Chart(ctx, {
+    type:'doughnut',
+    data:{labels:['Deployable LP equity','Mgmt fees','Fund expenses'],datasets:[{data:[Math.round(deployable),Math.round(mgmt_fees),Math.round(expenses)],backgroundColor:['#1D9E75','#D85A30','#888780'],borderWidth:0,hoverOffset:4}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'65%',plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>' '+ctx.label+': '+fmtM(ctx.raw)}}}}
+  });
+}
+
+function renderCashflowChart() {
+  destroyChart('cashflowChart');
+  const d_base = calcDeal('base');
+  const calls = YEARS.map(yr=>{
+    let c=0;
+    DEALS.forEach(deal=>{if(deal.ey===yr) c+=d_base.lp_per_deal;});
+    if(yr>=2027&&yr<=2031) c+=MA.us_allocation*MA.mgmt_rate_commit;
+    return -Math.round(c);
+  });
+  const dists = YEARS.map(yr=>{
+    let c=0;
+    DEALS.forEach(deal=>{if(deal.xy===yr) c+=d_base.lp_total;});
+    return Math.round(c);
+  });
+  const ctx = document.getElementById('cashflowChart');
+  charts['cashflowChart'] = new Chart(ctx, {
+    type:'bar',
+    data:{labels:YEARS.map(String),datasets:[
+      {label:'Capital calls',data:calls,backgroundColor:'#D85A30',borderRadius:3,borderWidth:0},
+      {label:'Distributions',data:dists,backgroundColor:'#1D9E75',borderRadius:3,borderWidth:0}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>(ctx.raw<0?'-':'')+' $'+Math.abs(Math.round(ctx.raw/1000))+'K'}}},scales:{y:{ticks:{callback:v=>fmtM(Math.abs(v))},grid:{color:'rgba(0,0,0,.04)'}}}}
+  });
+}
+
+function renderDealSched() {
+  const rows = DEALS.map(deal=>{
+    const dur = deal.xy - deal.ey;
+    return `<div class="timeline-row"><span class="tl-label">Deal ${deal.n}</span>${YEARS.map(yr=>{
+      if(yr===deal.ey) return `<div class="tl-cell tl-entry">Entry</div>`;
+      if(yr>deal.ey&&yr<deal.xy) return `<div class="tl-cell tl-hold">Hold</div>`;
+      if(yr===deal.xy) return `<div class="tl-cell tl-exit">Exit</div>`;
+      return `<div class="tl-cell tl-empty"></div>`;
+    }).join('')}</div>`;
+  });
+  const hdr = `<div class="timeline-row"><span class="tl-label"></span>${YEARS.map(y=>`<div class="tl-cell" style="font-size:9px;color:var(--color-text-tertiary)">${y}</div>`).join('')}</div>`;
+  document.getElementById('deal-sched').innerHTML = hdr + rows.join('');
+}
+
+function renderWaterfall() {
+  const d = calcDeal(scenario);
+  const steps = [
+    {label:'Step 1: LP — return of capital', val:d.lp_capital, color:'#378ADD', party:'LP'},
+    {label:'Step 1: GP — return of capital', val:d.gp_capital, color:'#D85A30', party:'GP'},
+    {label:'Step 2: LP — preferred return (8% cpd)', val:d.lp_pref, color:'#378ADD', party:'LP'},
+    {label:'Step 2: GP — preferred return (8% cpd)', val:d.gp_pref, color:'#D85A30', party:'GP'},
+    {label:'Step 3: LP — carry (80% of residual)', val:d.lp_carry, color:'#7F77DD', party:'LP'},
+    {label:'Step 3: GP — carry (20% of residual)', val:d.gp_carry, color:'#E24B4A', party:'GP'},
+  ];
+  const maxVal = Math.max(...steps.map(s=>s.val));
+  document.getElementById('waterfall-bars').innerHTML = steps.map(s=>`
+    <div class="waterfall-bar">
+      <div class="wf-label">${s.label}</div>
+      <div class="wf-track">
+        <div class="wf-fill" style="width:${maxVal>0?Math.round(s.val/maxVal*100):0}%;background:${s.color};color:white">${s.val>5000?fmtK(s.val):''}</div>
+      </div>
+      <div class="wf-amount">${fmt$(Math.round(s.val))}</div>
+    </div>`).join('');
+
+  const wfKpis = [
+    {label:'LP total (per deal)', val:fmt$(Math.round(d.lp_total)), sub:'capital + pref + carry', cls:'neutral'},
+    {label:'GP total (per deal)', val:fmt$(Math.round(d.gp_total)), sub:'capital + pref + carry', cls:'neutral'},
+    {label:'LP MOIC', val:fmtX(d.lp_moic), sub:'on LP equity invested', cls:d.lp_moic>=2.5?'positive':'neutral'},
+    {label:'GP MOIC', val:fmtX(d.gp_moic), sub:'on GP co-investment', cls:'neutral'},
+  ];
+  document.getElementById('wf-kpis').innerHTML = wfKpis.map(i=>`<div class="metric-card"><div class="metric-label">${i.label}</div><div class="metric-value ${i.cls}">${i.val}</div><div class="metric-sub">${i.sub}</div></div>`).join('');
+  ['bull','base','bear'].forEach(s=>{document.getElementById('wf-btn-'+s).className='sc-btn '+s+(s===scenario?' active':'');});
+}
+
+function renderSplitChart(d) {
+  destroyChart('splitChart');
+  const ctx = document.getElementById('splitChart');
+  charts['splitChart'] = new Chart(ctx, {
+    type:'doughnut',
+    data:{labels:['LP total','GP total'],datasets:[{data:[Math.round(d.lp_total),Math.round(d.gp_total)],backgroundColor:['#378ADD','#D85A30'],borderWidth:0}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'60%',plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>' '+ctx.label+': '+fmt$(Math.round(ctx.raw))}}}}
+  });
+}
+
+function renderScenChart() {
+  destroyChart('scenChart');
+  const scenes = ['Bull','Base','Bear'];
+  const lpMoics = ['bull','base','bear'].map(s=>Math.round(calcDeal(s).lp_moic*100)/100);
+  const lpIRRs = ['bull','base','bear'].map(s=>Math.round(calcDeal(s).lp_irr*1000)/10);
+  const ctx = document.getElementById('scenChart');
+  charts['scenChart'] = new Chart(ctx, {
+    type:'bar',
+    data:{labels:scenes,datasets:[
+      {label:'LP MOIC (×)',data:lpMoics,backgroundColor:'#7F77DD',borderRadius:4,borderWidth:0,yAxisID:'y'},
+      {label:'LP IRR (%)',data:lpIRRs,backgroundColor:'#D85A30',borderRadius:4,borderWidth:0,yAxisID:'y2',type:'line',borderColor:'#D85A30',pointRadius:5}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{ticks:{callback:v=>v+'×'},grid:{color:'rgba(0,0,0,.04)'}},y2:{position:'right',ticks:{callback:v=>v+'%'},grid:{display:false}}}}
+  });
+}
+
+function renderTimeline() {
+  const hdr = `<div class="timeline-row"><span class="tl-label"></span>${YEARS.map(y=>`<div class="tl-cell" style="font-size:9px;color:var(--color-text-tertiary)">${y}</div>`).join('')}</div>`;
+  const rows = DEALS.map(deal=>`<div class="timeline-row"><span class="tl-label">Deal ${deal.n}</span>${YEARS.map(yr=>{
+    if(yr===deal.ey) return `<div class="tl-cell tl-entry">Entry</div>`;
+    if(yr>deal.ey&&yr<deal.xy) return `<div class="tl-cell tl-hold">Hold</div>`;
+    if(yr===deal.xy) return `<div class="tl-cell tl-exit">Exit</div>`;
+    return `<div class="tl-cell tl-empty"></div>`;
+  }).join('')}</div>`);
+  const fundRow = `<div class="timeline-row"><span class="tl-label">MVAIF fees</span>${YEARS.map(yr=>{
+    if(yr>=2027&&yr<=2031) return `<div class="tl-cell" style="background:#E6F1FB;color:#0C447C">Fee</div>`;
+    if(yr===2032||yr===2033) return `<div class="tl-cell" style="background:#FAEEDA;color:#633806">AUM</div>`;
+    return `<div class="tl-cell tl-empty"></div>`;
+  }).join('')}</div>`;
+  document.getElementById('timeline-grid').innerHTML = hdr+rows.join('')+fundRow;
+}
+
+function renderMgmtChart() {
+  destroyChart('mgmtChart');
+  const datasets = DEALS.map((deal,i)=>{
+    const colors = ['#1D9E75','#378ADD','#7F77DD','#D85A30','#BA7517','#888780'];
+    const data = YEARS.map(yr=>{
+      if(yr>deal.ey && yr<deal.xy) return MA.net_mgmt_fee_gp/1000;
+      if(yr===deal.ey) return MA.net_mgmt_fee_gp/2000;
+      if(yr===deal.xy) return 0;
+      return 0;
+    });
+    return {label:`Deal ${deal.n}`,data,backgroundColor:colors[i],borderRadius:2,borderWidth:0};
+  });
+  const ctx = document.getElementById('mgmtChart');
+  charts['mgmtChart'] = new Chart(ctx, {
+    type:'bar',
+    data:{labels:YEARS.map(String),datasets},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{stacked:true},y:{stacked:true,ticks:{callback:v=>'$'+v+'K'},grid:{color:'rgba(0,0,0,.04)'}}}}
+  });
+}
+
+function renderStress() {
+  const shockG = parseFloat(document.getElementById('shock-growth').value)/10000;
+  const shockM = parseFloat(document.getElementById('shock-mult').value);
+  const shockR = parseFloat(document.getElementById('shock-rate').value)/10000;
+  const shockH = parseInt(document.getElementById('shock-hold').value);
+  document.getElementById('shock-growth-val').textContent = (parseFloat(document.getElementById('shock-growth').value))+'bps';
+  document.getElementById('shock-mult-val').textContent = parseFloat(document.getElementById('shock-mult').value).toFixed(2)+'×';
+  document.getElementById('shock-rate-val').textContent = '+'+document.getElementById('shock-rate').value+'bps';
+  document.getElementById('shock-hold-val').textContent = '+'+shockH+'yr';
+  const scenarios_stress = ['bull','base','bear'].map(s=>{
+    const ovr = {
+      ebitda_growth: {[s]: MA.ebitda_growth[s]+shockG},
+      exit_mult: {[s]: MA.exit_mult[s]+shockM},
+      senior_rate: {[s]: MA.senior_rate[s]+shockR},
+      hold: {[s]: MA.hold[s]+shockH}
+    };
+    const orig = calcDeal(s);
+    const stressed_g = MA.ebitda_growth[s]+shockG;
+    const stressed_m = MA.exit_mult[s]+shockM;
+    const stressed_r = MA.senior_rate[s]+shockR;
+    const stressed_h = MA.hold[s]+shockH;
+    const entry_ev = MA.entry_ebitda * MA.entry_mult[s];
+    const lp_per_deal = (MA.us_allocation - MA.us_allocation*MA.mgmt_rate_commit*MA.commit_yrs - MA.perm_expenses) / MA.n_deals;
+    const gp_per_deal = lp_per_deal * MA.gp_share / MA.lp_share;
+    const total_equity = lp_per_deal + gp_per_deal;
+    const senior_debt = entry_ev * MA.senior_pct;
+    const seller_note = entry_ev * MA.seller_pct;
+    const exit_ebitda_s = MA.entry_ebitda * Math.pow(1+stressed_g, stressed_h);
+    const exit_ev_s = exit_ebitda_s * stressed_m;
+    const senior_balance_s = Math.max(0, senior_debt - (senior_debt/MA.senior_amort[s])*stressed_h);
+    const seller_balance_s = stressed_h >= MA.seller_tenor ? 0 : seller_note;
+    const debt_exit_s = senior_balance_s + seller_balance_s;
+    const equity_exit_s = Math.max(0, exit_ev_s - debt_exit_s);
+    const lp_pref_s = lp_per_deal * (Math.pow(1+MA.pref_return, stressed_h)-1);
+    const gp_pref_s = gp_per_deal * (Math.pow(1+MA.pref_return, stressed_h)-1);
+    const residual_s = Math.max(0, equity_exit_s - (lp_per_deal+gp_per_deal+lp_pref_s+gp_pref_s));
+    const lp_total_s = lp_per_deal + lp_pref_s + residual_s * MA.carry_lp;
+    const lp_moic_s = lp_total_s / lp_per_deal;
+    const lp_irr_s = lp_moic_s > 0 ? Math.pow(lp_moic_s, 1/stressed_h)-1 : 0;
+    const ebitda_yr1_s = MA.entry_ebitda*(1+stressed_g);
+    const cov_s = (ebitda_yr1_s - MA.net_mgmt_fee_gp) / (senior_debt*stressed_r + seller_note*MA.seller_rate[s]);
+    return {label:s.charAt(0).toUpperCase()+s.slice(1), orig_moic:orig.lp_moic, stressed_moic:lp_moic_s, orig_irr:orig.lp_irr, stressed_irr:lp_irr_s, coverage:cov_s, lp_moic:lp_moic_s};
+  });
+
+  document.getElementById('stress-results').innerHTML = scenarios_stress.map(sc=>{
+    const moic_delta = sc.stressed_moic - sc.orig_moic;
+    const irr_delta = sc.stressed_irr - sc.orig_irr;
+    const badge = sc.stressed_moic >= 2 ? 'badge-ok' : sc.stressed_moic >= 1.5 ? 'badge-warn' : 'badge-fail';
+    const cov_badge = sc.coverage >= 2 ? 'badge-ok' : sc.coverage >= 1.5 ? 'badge-warn' : 'badge-fail';
+    return `<div class="stress-row">
+      <div><span style="font-weight:500">${sc.label}</span></div>
+      <div style="font-size:11px;color:var(--color-text-secondary)">MOIC: <b>${fmtX(sc.stressed_moic)}</b> <span style="color:${moic_delta>=0?'#1D9E75':'#D85A30'}">(${moic_delta>=0?'+':''}${Math.round(moic_delta*100)/100}×)</span></div>
+      <div style="font-size:11px;color:var(--color-text-secondary)">IRR: <b>${fmtP(sc.stressed_irr)}</b> <span style="color:${irr_delta>=0?'#1D9E75':'#D85A30'}">(${irr_delta>=0?'+':''}${Math.round(irr_delta*1000)/10}pp)</span></div>
+      <div><span class="badge ${badge}">${fmtX(sc.stressed_moic)} LP MOIC</span></div>
+      <div><span class="badge ${cov_badge}">${Math.round(sc.coverage*10)/10}× coverage</span></div>
+    </div>`;
+  }).join('');
+
+  destroyChart('coverageChart');
+  const ctx = document.getElementById('coverageChart');
+  const labels = ['Bull base','Bull stressed','Base base','Base stressed','Bear base','Bear stressed'];
+  const orig_covs = ['bull','base','bear'].map(s=>Math.round(calcDeal(s).interest_coverage*10)/10);
+  const stressed_covs = scenarios_stress.map(sc=>Math.round(sc.coverage*10)/10);
+  const combined = [orig_covs[0],stressed_covs[0],orig_covs[1],stressed_covs[1],orig_covs[2],stressed_covs[2]];
+  charts['coverageChart'] = new Chart(ctx, {
+    type:'bar',
+    data:{labels,datasets:[{data:combined,backgroundColor:combined.map(v=>v>=2?'#1D9E75':v>=1.5?'#BA7517':'#D85A30'),borderRadius:3,borderWidth:0}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},annotation:{annotations:{line1:{type:'line',yMin:2,yMax:2,borderColor:'#D85A30',borderWidth:1,borderDash:[4,4]}}}},scales:{y:{ticks:{callback:v=>v+'×'},grid:{color:'rgba(0,0,0,.04)'}},x:{ticks:{autoSkip:false,maxRotation:30,font:{size:10}}}}}
+  });
+}
+
+function renderGP() {
+  const d = calcDeal('base');
+  const total_gp_coinvest = d.gp_per_deal * 6;
+  const total_mgmt_fees = MA.net_mgmt_fee_gp * 4.5 * 6;
+  const total_carry = d.gp_carry * 6;
+  const total_gp_cap_back = d.gp_capital * 6;
+  const total_gp_pref = d.gp_pref * 6;
+  const gp_net = d.gp_total * 6 + total_mgmt_fees - total_gp_coinvest;
+
+  const items = [
+    {label:'Total co-investment', val:fmtM(total_gp_coinvest), sub:'6 deals × '+fmtK(d.gp_per_deal), cls:'negative'},
+    {label:'Total mgmt fees', val:fmtM(total_mgmt_fees), sub:'net after TA org', cls:'positive'},
+    {label:'Total carry received', val:fmtM(total_carry), sub:'20% of residual × 6 deals', cls:'positive'},
+    {label:'GP net return', val:fmtM(gp_net), sub:'all-in: fees+carry+capital', cls:gp_net>0?'positive':'negative'},
+  ];
+  document.getElementById('gp-kpis').innerHTML = items.map(i=>`<div class="metric-card"><div class="metric-label">${i.label}</div><div class="metric-value ${i.cls}">${i.val}</div><div class="metric-sub">${i.sub}</div></div>`).join('');
+
+  const years = YEARS;
+  const cumCf = [];
+  let running = 0;
+  years.forEach((yr,i)=>{
+    let net = 0;
+    if(yr===2026) net -= MA.setup_cost;
+    DEALS.forEach(deal=>{
+      if(deal.ey===yr) net -= d.gp_per_deal;
+      if(deal.ey===yr||( yr>deal.ey && yr<deal.xy)) net += MA.net_mgmt_fee_gp * (yr===deal.ey?0.5:1);
+      if(deal.xy===yr) net += d.gp_total;
+    });
+    running += net;
+    cumCf.push(Math.round(running));
+  });
+
+  destroyChart('gpCfChart');
+  const ctx1 = document.getElementById('gpCfChart');
+  charts['gpCfChart'] = new Chart(ctx1, {
+    type:'line',
+    data:{labels:years.map(String),datasets:[{label:'Cumulative CF',data:cumCf,borderColor:'#1D9E75',backgroundColor:cumCf.map(v=>v>=0?'rgba(29,158,117,.1)':'rgba(216,90,48,.1)'),fill:true,tension:.3,pointRadius:4,borderWidth:2,pointBackgroundColor:cumCf.map(v=>v>=0?'#1D9E75':'#D85A30')}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>fmtM(ctx.raw)}}},scales:{y:{ticks:{callback:v=>fmtM(v)},grid:{color:'rgba(0,0,0,.04)'}},x:{ticks:{autoSkip:false,maxRotation:30}}}}
+  });
+
+  destroyChart('gpIncomeChart');
+  const ctx2 = document.getElementById('gpIncomeChart');
+  const mgmt_by_yr = years.map(yr=>Math.round(DEALS.reduce((sum,deal)=>{
+    if(yr>deal.ey&&yr<deal.xy) return sum+MA.net_mgmt_fee_gp;
+    if(yr===deal.ey) return sum+MA.net_mgmt_fee_gp*0.5;
+    return sum;
+  },0)/1000));
+  const carry_by_yr = years.map(yr=>Math.round(DEALS.reduce((sum,deal)=>deal.xy===yr?sum+d.gp_carry:sum,0)/1000));
+  const cap_by_yr = years.map(yr=>Math.round(DEALS.reduce((sum,deal)=>deal.xy===yr?sum+(d.gp_capital+d.gp_pref):sum,0)/1000));
+  charts['gpIncomeChart'] = new Chart(ctx2, {
+    type:'bar',
+    data:{labels:years.map(String),datasets:[
+      {label:'Mgmt fees ($K)',data:mgmt_by_yr,backgroundColor:'#378ADD',borderRadius:2,borderWidth:0},
+      {label:'Capital & pref ($K)',data:cap_by_yr,backgroundColor:'#7F77DD',borderRadius:2,borderWidth:0},
+      {label:'Carry ($K)',data:carry_by_yr,backgroundColor:'#1D9E75',borderRadius:2,borderWidth:0}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{stacked:true,ticks:{autoSkip:false,maxRotation:30}},y:{stacked:true,ticks:{callback:v=>'$'+v+'K'},grid:{color:'rgba(0,0,0,.04)'}}}}
+  });
+
+  const payback_yr = years.find((yr,i)=>cumCf[i]>=0);
+  document.getElementById('gp-narrative').innerHTML = `
+    <p>The GP commits <b>${fmtM(total_gp_coinvest)}</b> across six deals at 15% co-investment alongside MVAIF. Management fees from portfolio companies — net of the TA organisation share — provide <b>${fmtK(MA.net_mgmt_fee_gp)}/yr per active company</b>, creating a cash flow bridge during the hold period that partially offsets co-investment outflows.</p>
+    <p style="margin-top:8px">In the base case (7% EBITDA growth, 4yr hold, 3× MOIC), the GP achieves a <b>${fmtX(d.gp_moic)}</b> on co-invested capital. Carry at 20% of the residual profit pool adds <b>${fmtM(d.gp_carry)}</b> per deal on top of capital and preferred return. The GP reaches cash-flow breakeven in <b>${payback_yr || 'fund close'}</b> when portfolio management fees begin compounding.</p>
+    <p style="margin-top:8px">Total all-in GP economics: <b>${fmtM(d.gp_total*6)}</b> in exit distributions plus <b>${fmtM(total_mgmt_fees)}</b> in management fee income over the fund life. This positions Millbrook's GP as a viable standalone business case for an experienced operating partner at the Mirepa US office.</p>`;
+}
+
+function renderAll() {
+  const d = calcDeal(scenario);
+  renderKPIs(d, 'kpi-row');
+  renderExitChart(d);
+  renderEbitdaChart(d);
+  renderMoicChart();
+  renderFundKPIs();
+  renderAllocChart();
+  renderCashflowChart();
+  renderDealSched();
+  renderWaterfall();
+  renderSplitChart(d);
+  renderScenChart();
+  renderTimeline();
+  renderMgmtChart();
+  renderStress();
+  renderGP();
+  renderSliders();
+}
+
+function setScenario(s) {
+  scenario = s;
+  ['bull','base','bear'].forEach(x=>{
+    document.getElementById('btn-'+x).className='sc-btn '+x+(x===s?' active':'');
+  });
+  renderAll();
+}
+
+function switchTab(name) {
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('panel-'+name).classList.add('active');
+  const tabs = ['deal','fund','waterfall','timeline','stress','gp'];
+  document.querySelectorAll('.tab')[tabs.indexOf(name)].classList.add('active');
+  if(name==='waterfall') renderWaterfall();
+  if(name==='stress') renderStress();
+}
+
+['shock-growth','shock-mult','shock-rate','shock-hold'].forEach(id=>{
+  document.getElementById(id).addEventListener('input',()=>renderStress());
+});
+
+renderAll();
+</script>
